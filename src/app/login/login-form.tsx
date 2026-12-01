@@ -26,7 +26,7 @@ export function LoginForm({ next: rawNext, initialError }: { next: string | null
 
   async function verifyCode(e: React.FormEvent) {
     e.preventDefault();
-    if (!CODE_RE.test(code)) return setError("Type the 6-digit code from the email.");
+    if (!CODE_RE.test(code)) return setError("Type the code from the email, numbers only.");
     setBusy("email");
     setError("");
     const { error: err } = await createClient().auth.verifyOtp({ email: sentTo, token: code, type: "email" });
@@ -95,24 +95,24 @@ export function LoginForm({ next: rawNext, initialError }: { next: string | null
               <span className="font-semibold">Check your inbox</span>
               <span className="text-sm leading-normal">
                 We sent a sign-in link to {sentTo}. Open it on this device
-                {EMAIL_CODE_ON ? ", or type the 6-digit code from the email here." : ". It works once and expires in an hour."}
+                {EMAIL_CODE_ON ? ", or type the code from the email here." : ". It works once and expires in an hour."}
               </span>
               {EMAIL_CODE_ON && (
               <form onSubmit={verifyCode} noValidate className="flex gap-2">
                 <label htmlFor="login-code" className="sr-only">
-                  6-digit code
+                  Code from the email
                 </label>
                 <input
                   id="login-code"
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  maxLength={8}
+                  maxLength={10}
                   value={code}
                   onChange={(e) => {
                     setCode(e.target.value.replace(/\D/g, ""));
                     setError("");
                   }}
-                  placeholder="123456"
+                  placeholder="Code"
                   className="min-h-11 min-w-0 flex-1 rounded-xl border border-hi-fg/25 bg-surface px-3.5 font-mono text-base tracking-[0.2em] text-fg outline-none placeholder:text-muted focus-visible:border-fg focus-visible:ring-1 focus-visible:ring-fg"
                 />
                 <button type="submit" disabled={Boolean(busy)} className="btn min-h-11 rounded-xl bg-inv px-4 font-semibold text-inv-fg">

@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
  */
 const EMAIL_CODE_ON_MSG =
   process.env.NEXT_PUBLIC_EMAIL_CODE === "on"
-    ? "That sign-in link expired or was already used. Type the 6-digit code from the same email, or get a new link."
+    ? "That sign-in link expired or was already used. Type the code from the same email, or get a new link."
     : "That sign-in link expired or was already used. Each link works once: ask for a new one and open only the newest email.";
 
 export function useAuthHashError() {
@@ -31,8 +31,8 @@ export function useAuthHashError() {
   return message;
 }
 
-/** Signs in with the 6-digit code from the email (works even if the link was used up). */
-export const CODE_RE = /^\d{6,8}$/;
+/** The sign-in code from the email: Supabase sends 6 to 10 digits depending on project settings. */
+export const CODE_RE = /^\d{6,10}$/;
 
 /**
  * Only show the "type the code" box once the email templates include {{ .Token }}.

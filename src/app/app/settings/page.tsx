@@ -5,6 +5,7 @@ import { findGravatar, providerPhoto } from "@/lib/avatar";
 import { getSession } from "@/lib/supabase/server";
 import { notionConfig } from "@/lib/notion";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { EarlyAdopterChip } from "@/components/early-badge";
 import { SettingsForm } from "./settings-form";
 
 export const metadata: Metadata = { title: "Profile & settings · Byte" };
@@ -25,11 +26,15 @@ async function notionWorkspace(userId: string) {
 }
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ notion?: string }> }) {
-  const { user, profile } = await getSession();
+  const { supabase, user, profile } = await getSession();
   if (!user || !profile) redirect("/login?next=/app/settings");
   const { notion: notionResult } = await searchParams;
 
-  const [gravatar, notion] = await Promise.all([findGravatar(user.email), notionWorkspace(user.id)]);
+  const [gravatar, notion, { data: early }] = await Promise.all([
+    findGravatar(user.email),
+    notionWorkspace(user.id),
+    supabase.from("badges").select("number").eq("user_id", user.id).eq("badge_key", "early_adopter").maybeSingle(),
+  ]);
   const provider = user.app_metadata?.provider === "google" ? "Google" : "Email";
 
   return (
@@ -41,6 +46,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <Squiggle className="left-0 top-0 h-4 w-20" />
           <h1 className="m-0 font-display text-[36px] font-extrabold leading-tight tracking-[-0.02em]">Profile & settings</h1>
           <p className="m-0 text-muted">How your team sees you, and how Byte behaves for you.</p>
+          {early?.number ? (
+            <span className="mt-1">
+              <EarlyAdopterChip number={early.number as number} />
+            </span>
+          ) : null}
         </header>
         <SettingsForm
           profile={profile}
