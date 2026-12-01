@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { FileMeta, Member, Message, Participant, Recap, Room, Session, SessionSummary } from "@/lib/types";
 import { extractLinks, formatBytes } from "@/lib/utils";
 import { Avatar } from "@/components/avatar";
+import { EarlyAdopterChip } from "@/components/early-badge";
 import { useConfirm } from "@/components/confirm-dialog";
 import { CopyButton } from "../copy-button";
 import { FileIcon, LinkIcon, XIcon } from "../icons";
@@ -198,9 +199,12 @@ export function SidePanel({
                 <li key={m.id} className="flex items-center gap-3 rounded-[10px] px-1 py-1.5">
                   <Avatar name={m.name} url={m.avatar_url} size={32} tone={m.id === meId ? "inv" : "sunk"} />
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-sm font-semibold">
-                      {m.name}
-                      {m.id === meId && <span className="font-normal text-muted"> (you)</span>}
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <span className="truncate text-sm font-semibold">
+                        {m.name}
+                        {m.id === meId && <span className="font-normal text-muted"> (you)</span>}
+                      </span>
+                      {m.early_number ? <EarlyAdopterChip number={m.early_number} compact /> : null}
                     </span>
                     <span className="truncate text-xs text-muted">
                       @{m.username}

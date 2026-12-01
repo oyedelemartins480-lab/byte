@@ -20,13 +20,23 @@ type Row = {
   rooms: { name: string } | null;
 };
 
-function authorized(req: Request) {
-  const secret = process.env.CRON_SECRET ?? "";
-  if (secret.length < 16) return false;
-  const given = Buffer.from(req.headers.get("authorization") ?? "");
-  const want = Buffer.from(`Bearer ${secret}`);
-  return given.length === want.length && timingSafeEqual(given, want);
+/** Checks the "Authorization: Bearer <CRON_SECRET>" header, forgiving stray spaces and quotes on either side. */
+function checkSecret(req: Request): "ok" | "not-set" | "missing" | "wrong" {
+  const clean = (v: string) => v.trim().replace(/^["']|["']$/g, "").trim();
+  const secret = clean(process.env.CRON_SECRET ?? "");
+  if (secret.length < 16) return "not-set";
+  const header = (req.headers.get("authorization") ?? "").trim();
+  if (!header) return "missing";
+  const given = Buffer.from(clean(header.replace(/^bearer\s+/i, "")));
+  const want = Buffer.from(secret);
+  return given.length === want.length && timingSafeEqual(given, want) ? "ok" : "wrong";
 }
+
+const SECRET_HELP: Record<string, string> = {
+  "not-set": "CRON_SECRET isn't set on the server (or is shorter than 16 characters). Add it in Vercel and redeploy.",
+  missing: "No Authorization header. Send: Authorization: Bearer <CRON_SECRET>.",
+  wrong: "The secret doesn't match CRON_SECRET on the server. Copy the same value into both, then redeploy Vercel.",
+};
 
 const clockIn = (iso: string, tz: string) => {
   try {
@@ -42,7 +52,9 @@ const clockIn = (iso: string, tz: string) => {
  * Each one goes out once per person, however often this runs.
  */
 async function tick(req: Request) {
-  if (!authorized(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const auth = checkSecret(req);
+  if (auth !== "ok")
+    return NextResponse.json({ error: "Unauthorized", reason: SECRET_HELP[auth] }, { status: auth === "not-set" ? 503 : 401 });
   if (!pushConfig().ready) return NextResponse.json({ ok: true, skipped: "push not configured" });
   const admin = createAdminClient();
   const now = Date.now();

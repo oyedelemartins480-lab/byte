@@ -41,6 +41,13 @@ export default async function RoomPage({ params }: { params: Promise<{ roomId: s
     .filter((r) => r.profiles)
     .map((r) => ({ ...(r.profiles as Omit<Member, "member_role">), member_role: r.role }));
   if (!members.some((m) => m.id === user.id)) notFound();
+  const { data: early } = await supabase
+    .from("badges")
+    .select("user_id, number")
+    .eq("badge_key", "early_adopter")
+    .in("user_id", members.map((m) => m.id));
+  const earlyBy = new Map((early ?? []).map((b) => [b.user_id as string, b.number as number | null]));
+  for (const m of members) m.early_number = earlyBy.get(m.id) ?? null;
 
   const rows = (msgRows ?? []) as Message[];
   const hasMore = rows.length > PAGE;

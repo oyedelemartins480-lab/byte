@@ -18,6 +18,8 @@ export type Member = {
   role: string | null;
   avatar_url: string | null;
   member_role: "owner" | "member";
+  /** Early adopter number (1–200), if they have the badge. */
+  early_number?: number | null;
 };
 
 export type MessageType =

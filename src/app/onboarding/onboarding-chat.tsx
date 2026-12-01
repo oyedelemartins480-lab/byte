@@ -144,6 +144,17 @@ function Chat({ userId, defaultName, email, signIn, next, avatarUrl }: Props) {
     setTz(timezone);
     say({ from: "me", text: answer });
     if (!(await saveProfile(timezone))) return;
+    const { data: badge } = await supabase
+      .from("badges")
+      .select("number")
+      .eq("user_id", userId)
+      .eq("badge_key", "early_adopter")
+      .maybeSingle();
+    if (badge?.number)
+      say({
+        from: "bot",
+        text: `One more thing: you're early adopter #${badge.number} of 200. That badge is yours for good. It shows on your profile and next to your name in every room.`,
+      });
     if (next) {
       say({ from: "bot", text: "You're all set. Taking you to your invite now." });
       setStep("done");

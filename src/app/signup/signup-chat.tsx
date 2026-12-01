@@ -61,7 +61,7 @@ export function SignupChat({ next: rawNext }: { next: string | null }) {
     lines.push({
       from: "bot",
       text: EMAIL_CODE_ON
-        ? `Done. Check ${email}: open the link on this device, or type the 6-digit code from the email below. Check spam if it's not there in a minute.`
+        ? `Done. Check ${email}: open the link on this device, or type the code from the email below. Check spam if it's not there in a minute.`
         : `Done. Open the link I sent to ${email} on this device and we'll pick up right where we left off. Check spam if it's not there in a minute.`,
     });
   }
@@ -169,10 +169,10 @@ export function SignupChat({ next: rawNext }: { next: string | null }) {
         {EMAIL_CODE_ON && (
         <TextAnswer
           id="signup-code"
-          label="6-digit code from the email"
+          label="Code from the email"
           type="text"
           autoComplete="one-time-code"
-          maxLength={8}
+          maxLength={10}
           value={code}
           busy={busy === "email"}
           onChange={(v) => {
@@ -180,7 +180,7 @@ export function SignupChat({ next: rawNext }: { next: string | null }) {
             setError("");
           }}
           onSubmit={async () => {
-            if (!CODE_RE.test(code)) return setError("Type the 6-digit code from the email.");
+            if (!CODE_RE.test(code)) return setError("Type the code from the email, numbers only.");
             setBusy("email");
             const { error: err } = await createClient().auth.verifyOtp({ email, token: code, type: "email" });
             if (err) {

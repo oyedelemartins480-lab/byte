@@ -32,7 +32,7 @@ export default async function StatsPage() {
 
   const [{ data: streak }, { data: badges }, { data: rows }] = await Promise.all([
     supabase.from("streaks").select("*").eq("user_id", user.id).maybeSingle(),
-    supabase.from("badges").select("badge_key, earned_at").eq("user_id", user.id),
+    supabase.from("badges").select("badge_key, earned_at, number").eq("user_id", user.id),
     supabase
       .from("session_participants")
       .select("goal, done_text, goal_met, focus_score, focus_seconds, dropped_at, sessions(title, starts_at, room_id, rooms(name))")
@@ -48,6 +48,8 @@ export default async function StatsPage() {
   const hours = Math.round((history.reduce((a, h) => a + h.focus_seconds, 0) / 3600) * 10) / 10;
   const hit = history.filter((h) => h.goal_met === "yes").length;
   const earned = new Set((badges ?? []).map((b) => b.badge_key as string));
+  const earlyRow = (badges ?? []).find((b) => b.badge_key === "early_adopter");
+  const early = earlyRow ? { number: earlyRow.number as number, earned_at: earlyRow.earned_at as string } : null;
   const current = liveStreak(streak);
 
   return (
@@ -74,6 +76,26 @@ export default async function StatsPage() {
           <h2 id="badges-h" className="m-0 text-lg font-semibold">
             Badges
           </h2>
+          {early && (
+            <div className="relative isolate flex items-center gap-4 overflow-hidden rounded-2xl border border-fg bg-surface p-5">
+              <Blob variant={2} className="-right-10 -top-14 -z-10 size-[180px] opacity-70" />
+              <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-hi text-hi-fg">
+                <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 0c.6 5.6 2.4 9.4 12 12-9.6 2.6-11.4 6.4-12 12-.6-5.6-2.4-9.4-12-12C9.6 9.4 11.4 5.6 12 0z" />
+                </svg>
+              </span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="font-display text-2xl font-extrabold leading-tight tracking-[-0.01em]">
+                  Early adopter <span className="tabular-nums">#{early.number}</span>
+                </span>
+                <span className="text-sm text-muted">
+                  One of Byte&apos;s first 200 people. Joined{" "}
+                  {new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric", timeZone: profile.timezone }).format(new Date(early.earned_at))}.
+                  This one can&apos;t be earned anymore.
+                </span>
+              </span>
+            </div>
+          )}
           <ul className="m-0 grid list-none gap-3 p-0 [grid-template-columns:repeat(auto-fit,minmax(190px,1fr))]">
             {BADGES.map((b) => {
               const has = earned.has(b.key);
