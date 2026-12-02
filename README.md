@@ -1,10 +1,50 @@
-# Byte
+<div align="center">
 
-**WhatsApp is where you talk. Byte is where you lock in.**
+<img src="docs/banner.svg" alt="Byte" width="100%" />
 
-Byte is a web app for team work sessions: real-time rooms, timed lock-ins with goals and hourly check-ins, AI notes and recaps, and a focus score. It all lives on your laptop, so your phone stays face down.
+**Real-time focus rooms for teams: shared goals, hourly check-ins, AI recaps and a focus score.**
+
+<p>
+  <img src="https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/LiveKit-FF3366?style=for-the-badge&logo=webrtc&logoColor=white" alt="LiveKit" />
+</p>
+
+[Features](#whats-in-it) · [Engineering highlights](#engineering-highlights) · [Run it locally](#run-it-locally) · [Architecture](#how-it-works)
+
+</div>
+
+<p align="center">
+  <img src="docs/screenshots/landing-light.png" alt="Byte landing page showing a live lock-in board with four people's goals and progress" width="100%" />
+</p>
+
+## Why Byte exists
+
+Group projects die in WhatsApp. You open the project chat, then the family group, then someone's status, then memes, and an hour is gone. Byte moves team work into a quiet room on your laptop: everyone drops a goal, a timer runs, Byte asks for a one-line update every hour, and an AI recap compares what each person planned with what they actually finished. Your phone stays face down.
 
 This build covers all five phases of the v1 PRD plus the v1.5 and v2 extras: profile photos, message editing, room management, lock-in reminders, a shareable weekly stat card, a reading tracker, voice huddles with screen share, and GitHub/Notion/Google/Figma integrations.
+
+## Engineering highlights
+
+- **Security in the database, not just the UI:** 34 row-level security policies and 23 Postgres functions across 6 migrations. Scores, check-ins, streaks and badges can only be written by database functions that enforce the rules.
+- **No cron jobs needed for sessions:** timers and check-ins are derived from the session's start time. When five browsers request the same AI recap, a database "claim" makes sure it only runs once.
+- **Provider-agnostic AI:** one OpenAI-compatible client (`src/lib/ai.ts`) that works with NVIDIA, OpenRouter, Groq or a local gateway. If AI is off, the app still works and recaps fall back to goals and scores.
+- **Hardened integrations:** GitHub webhooks are verified with HMAC SHA-256 per room, and link previews refuse private, local and cloud-metadata addresses, even after redirects (SSRF protection).
+- **Real-time throughout:** private Supabase Realtime channels for chat and the progress board, LiveKit for voice huddles and screen share, and Web Push for notifications even with the tab closed.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/signup-chat.png" alt="Chatbot-style sign-up that builds your profile one question at a time" /></td>
+    <td width="50%"><img src="docs/screenshots/landing-dark.png" alt="Byte landing page in dark mode" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Chatbot sign-up: one question at a time, no passwords</sub></td>
+    <td align="center"><sub>Follows your system theme, with a toggle</sub></td>
+  </tr>
+</table>
 
 ## What's in it
 
@@ -70,12 +110,13 @@ This build covers all five phases of the v1 PRD plus the v1.5 and v2 extras: pro
 ### 1. Create a Supabase project
 
 1. Create a free project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor → New query** and run the three files in `supabase/migrations/`, **in order**:
+2. Open **SQL Editor → New query** and run the files in `supabase/migrations/`, **in order**:
    1. `20261123000000_phase1.sql`
    2. `20261123010000_sessions_ai_focus.sql`
    3. `20261123020000_grants.sql` (gives signed-in users access to the tables; without it you'll see "permission denied for table profiles")
    4. `20261124000000_profiles_rooms_reading_integrations.sql` (photo storage, room management, message edits, reading goals, GitHub integration)
    5. `20261125000000_private_realtime_push_connections.sql` (private live channels, desktop notifications, Notion connections). Then turn off **Realtime → Settings → Allow public access**.
+   6. `20261130000000_early_adopter_badge.sql` (numbered Early Adopter badge for the first 200 people)
 
    (Or with the Supabase CLI: `supabase link`, then `supabase db push`.)
 
@@ -242,3 +283,13 @@ supabase/migrations/             schema, security rules, session logic, realtime
 
 **Known limits:**
 - Desktop notifications need the browser running (it can be minimised, the Byte tab can be closed). Without the push keys, Byte falls back to notifications from an open tab.
+
+---
+
+<div align="center">
+
+Built by **[Martins Oyedele](https://github.com/oyedelemartins480-lab)** · Lagos, Nigeria
+
+<img src="docs/footer.svg" width="100%" alt="" />
+
+</div>
