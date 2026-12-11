@@ -11,6 +11,7 @@ SQL Editor → New query → run each file you haven't run yet, in order:
 
 1. `supabase/migrations/20261124000000_profiles_rooms_reading_integrations.sql`
 2. `supabase/migrations/20261125000000_private_realtime_push_connections.sql`
+3. `supabase/migrations/20261130000000_early_adopter_badge.sql`
 
 Then **Realtime → Settings** → turn **off** "Allow public access". Only room members can now listen to a room's live signals.
 
